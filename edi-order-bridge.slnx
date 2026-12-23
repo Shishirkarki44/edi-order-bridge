@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/EdiOrders.App/EdiOrders.App.csproj" />
+    <Project Path="src/EdiOrders.Core/EdiOrders.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/EdiOrders.Tests/EdiOrders.Tests.csproj" />
+  </Folder>
+</Solution>
