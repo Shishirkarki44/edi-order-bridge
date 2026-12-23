@@ -1,0 +1,66 @@
+using System.Globalization;
+
+namespace EdiOrders.Core;
+
+// Turns segments into an order
+public static class OrderMapper
+{
+    public static Order Map(List<Segment> segments)
+    {
+        var order = new Order();
+
+        foreach (var s in segments)
+        {
+            switch (s.Tag)
+            {
+                // Order number
+                case "BGM":
+                    order.Number = s.Elements[1];
+                    break;
+
+                // Order date
+                case "DTM" when s.Elements[0].StartsWith("137:"):
+                    order.Date = DateOnly.ParseExact(
+                        s.Elements[0].Split(':')[1], "yyyyMMdd", CultureInfo.InvariantCulture);
+                    break;
+
+                // Buyer code
+                case "NAD" when s.Elements[0] == "BY":
+                    order.Buyer = s.Elements[1].Split(':')[0];
+                    break;
+
+                // YOUR TURN: supplier code
+                case "NAD" when s.Elements[0] == "SU":
+                    order.Supplier = s.Elements[1].Split(':')[0];
+                    break;
+
+                // Start a new order line
+                case "LIN":
+                    order.Lines.Add(new OrderLine
+                    {
+                        Number = int.Parse(s.Elements[0]),
+                        ItemCode = s.Elements[2].Split(':')[0]
+                    });
+                    break;
+
+                // Quantity for the latest line
+                case "QTY" when s.Elements[0].StartsWith("21:"):
+                    order.Lines.Last().Quantity = decimal.Parse(
+                        s.Elements[0].Split(':')[1], CultureInfo.InvariantCulture);
+                    break;
+
+                // YOUR TURN: price for the latest line
+                case "PRI" when s.Elements[0].StartsWith("AAA:"):
+                    order.Lines.Last().Price = decimal.Parse(
+                        s.Elements[0].Split(':')[1], CultureInfo.InvariantCulture);
+                    break;
+            }
+        }
+
+        // Stop if key details are missing
+        if (order.Number == "") throw new FormatException("Order number is missing");
+        if (order.Buyer == "") throw new FormatException("Buyer is missing");
+
+        return order;
+    }
+}

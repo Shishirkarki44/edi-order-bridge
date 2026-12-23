@@ -12,3 +12,9 @@ foreach (var s in segments)
 
 // Show the count
 Console.WriteLine($"Total: {segments.Count}");
+
+// Build and show the order
+var order = OrderMapper.Map(segments);
+var total = order.Lines.Sum(l => l.Quantity * l.Price);
+Console.WriteLine($"Order {order.Number}, {order.Lines.Count} lines, total {total:0.00}");
+Console.WriteLine($"Buyer {order.Buyer}, supplier {order.Supplier}");
