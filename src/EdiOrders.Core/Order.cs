@@ -7,7 +7,7 @@ public class Order
     public DateOnly Date { get; set; }
     public string Buyer { get; set; } = "";
     public string Supplier { get; set; } = "";
-    public List<OrderLine> Lines { get; } = new();
+    public List<OrderLine> Lines { get; set; } = new();
 }
 
 // One product on the order
