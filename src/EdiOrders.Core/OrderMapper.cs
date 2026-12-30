@@ -64,9 +64,8 @@ public static class OrderMapper
             }
         }
 
-        // Stop if key details are missing
-        if (order.Number == "") throw new FormatException("Order number is missing");
-        if (order.Buyer == "") throw new FormatException("Buyer is missing");
+        // Check the order is complete
+        OrderValidator.Validate(order);
         if (expectedLines != null && expectedLines != order.Lines.Count) throw new FormatException("Line count does not match");
         return order;
     }
