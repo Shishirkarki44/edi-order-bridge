@@ -5,6 +5,7 @@ namespace EdiOrders.Core;
 // Reads a JSON order
 public class JsonOrderReader : IOrderReader
 {
+    public string Format => "JSON";
     public Order Read(string text)
     {
         var order = JsonSerializer.Deserialize<Order>(text, JsonSerializerOptions.Web);

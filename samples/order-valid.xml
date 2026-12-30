@@ -1,0 +1,18 @@
+ <Order>
+      <Number>PO10001</Number>
+      <Date>2026-12-23</Date>
+      <Buyer>BUYER01</Buyer>
+      <Supplier>SUPPLIER01</Supplier>
+      <Lines>
+        <Line number="1">
+          <ItemCode>ITEM-A</ItemCode>
+          <Quantity>10</Quantity>
+          <Price>12.50</Price>
+        </Line>
+        <Line number="2">
+          <ItemCode>ITEM-B</ItemCode>
+          <Quantity>5</Quantity>
+          <Price>8.00</Price>
+        </Line>
+      </Lines>
+    </Order>

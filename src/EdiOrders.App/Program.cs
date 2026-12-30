@@ -1,29 +1,18 @@
 ﻿using EdiOrders.Core;
-using System.Text.Json;
 
-// Read the file
-var text = File.ReadAllText(args[0]);
+// Pick the right reader and read the order
+var path = args[0];
+var reader = OrderReaderFactory.ForFile(path);
+var order = reader.Read(File.ReadAllText(path));
 
-// Split it into segments
-var segments = EdiParser.Parse(text);
+// Show where it came from
+Console.WriteLine($"{reader.Format} file processed: {Path.GetFileName(path)}");
 
-// Show each segment
-foreach (var s in segments)
-    Console.WriteLine($"{s.Tag}: {string.Join(" | ", s.Elements)}");
+// Show the order
+Console.WriteLine($"Order {order.Number} from {order.Buyer}");
+foreach (var line in order.Lines)
+    Console.WriteLine($"  {line.Quantity} x {line.ItemCode} at {line.Price:0.00}");
 
-// Show the count
-Console.WriteLine($"Total: {segments.Count}");
-
-// Build and show the order
-var order = OrderMapper.Map(segments);
+// Show the total
 var total = order.Lines.Sum(l => l.Quantity * l.Price);
-Console.WriteLine($"Order {order.Number}, {order.Lines.Count} lines, total {total:0.00}");
-Console.WriteLine($"Buyer {order.Buyer}, supplier {order.Supplier}");
-
-// Turn the order into JSON
-var options = new JsonSerializerOptions
-{
-    WriteIndented = true,                              // Easy to read
-    PropertyNamingPolicy = JsonNamingPolicy.CamelCase  // itemCode, not ItemCode
-};
-Console.WriteLine(JsonSerializer.Serialize(order, options));
+Console.WriteLine($"Total: {total:0.00}");

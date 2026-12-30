@@ -6,6 +6,7 @@ namespace EdiOrders.Core;
 // Reads an XML order
 public class XmlOrderReader : IOrderReader
 {
+    public string Format => "XML";
     public Order Read(string text)
     {
         // The outer <Order> tag
