@@ -8,6 +8,8 @@ public static class OrderMapper
     public static Order Map(List<Segment> segments)
     {
         var order = new Order();
+        // Line count the file says it has
+        int? expectedLines = null;
 
         foreach (var s in segments)
         {
@@ -54,13 +56,18 @@ public static class OrderMapper
                     order.Lines.Last().Price = decimal.Parse(
                         s.Elements[0].Split(':')[1], CultureInfo.InvariantCulture);
                     break;
+
+                // Expected number of lines
+                case "CNT" when s.Elements[0].StartsWith("2:"):
+                    expectedLines = int.Parse(s.Elements[0].Split(':')[1]);
+                    break;
             }
         }
 
         // Stop if key details are missing
         if (order.Number == "") throw new FormatException("Order number is missing");
         if (order.Buyer == "") throw new FormatException("Buyer is missing");
-
+        if (expectedLines != null && expectedLines != order.Lines.Count) throw new FormatException("Line count does not match");
         return order;
     }
 }

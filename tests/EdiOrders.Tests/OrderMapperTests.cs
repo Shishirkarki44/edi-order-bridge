@@ -14,6 +14,13 @@ public class OrderMapperTests
         "QTY+21:10'" +
         "PRI+AAA:12.50'";
 
+    // The same order with a second line
+    private const string TwoLineOrder =
+        ValidOrder +
+        "LIN+2++ITEM-B:SA'" +
+        "QTY+21:5'" +
+        "PRI+AAA:8.00'";
+
     [Fact]
     public void Valid_file_gives_correct_order_details()
     {
@@ -27,4 +34,43 @@ public class OrderMapperTests
         Assert.Equal("BUYER01", order.Buyer);
         Assert.Equal("SUPPLIER01", order.Supplier);
     }
+
+    [Fact]
+    public void Valid_file_gives_correct_lines()
+    {
+        var order = OrderMapper.Map(EdiParser.Parse(TwoLineOrder));
+
+        Assert.Equal(2, order.Lines.Count);
+        Assert.Equal(10, order.Lines[0].Quantity);
+
+        // YOUR TURN: check the second line's quantity
+        Assert.Equal(5, order.Lines[1].Quantity);
+        // YOUR TURN: check the second line's price
+        Assert.Equal(8.00m, order.Lines[1].Price);
+    }
+
+    [Fact]
+    public void Missing_order_number_gives_clear_error()
+    {
+        // Remove the order number segment
+        var text = ValidOrder.Replace("BGM+220+PO10001+9'", "");
+
+        var error = Assert.Throws<FormatException>(
+            () => OrderMapper.Map(EdiParser.Parse(text)));
+
+        Assert.Equal("Order number is missing", error.Message);
+    }
+
+    [Fact]
+    public void Wrong_line_count_gives_clear_error()
+    {
+        // Says 3 lines but only has 2
+        var text = TwoLineOrder + "CNT+2:3'";
+
+        var error = Assert.Throws<FormatException>(
+            () => OrderMapper.Map(EdiParser.Parse(text)));
+
+        Assert.Equal("Line count does not match", error.Message);
+    }
+
 }
