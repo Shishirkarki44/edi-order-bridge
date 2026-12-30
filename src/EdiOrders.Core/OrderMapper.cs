@@ -23,17 +23,17 @@ public static class OrderMapper
                 // Order date
                 case "DTM" when s.Elements[0].StartsWith("137:"):
                     order.Date = DateOnly.ParseExact(
-                        s.Elements[0].Split(':')[1], "yyyyMMdd", CultureInfo.InvariantCulture);
+                        EdiText.GetPart(s.Elements[0], 1), "yyyyMMdd", CultureInfo.InvariantCulture);
                     break;
 
                 // Buyer code
                 case "NAD" when s.Elements[0] == "BY":
-                    order.Buyer = s.Elements[1].Split(':')[0];
+                    order.Buyer = EdiText.GetPart(s.Elements[1], 0);
                     break;
 
                 // YOUR TURN: supplier code
                 case "NAD" when s.Elements[0] == "SU":
-                    order.Supplier = s.Elements[1].Split(':')[0];
+                    order.Supplier = EdiText.GetPart(s.Elements[1], 0);
                     break;
 
                 // Start a new order line
@@ -41,25 +41,25 @@ public static class OrderMapper
                     order.Lines.Add(new OrderLine
                     {
                         Number = int.Parse(s.Elements[0]),
-                        ItemCode = s.Elements[2].Split(':')[0]
+                        ItemCode = EdiText.GetPart(s.Elements[2], 0)
                     });
                     break;
 
                 // Quantity for the latest line
                 case "QTY" when s.Elements[0].StartsWith("21:"):
                     order.Lines.Last().Quantity = decimal.Parse(
-                        s.Elements[0].Split(':')[1], CultureInfo.InvariantCulture);
+                        EdiText.GetPart(s.Elements[0], 1), CultureInfo.InvariantCulture);
                     break;
 
                 // YOUR TURN: price for the latest line
                 case "PRI" when s.Elements[0].StartsWith("AAA:"):
                     order.Lines.Last().Price = decimal.Parse(
-                        s.Elements[0].Split(':')[1], CultureInfo.InvariantCulture);
+                        EdiText.GetPart(s.Elements[0], 1), CultureInfo.InvariantCulture);
                     break;
 
                 // Expected number of lines
                 case "CNT" when s.Elements[0].StartsWith("2:"):
-                    expectedLines = int.Parse(s.Elements[0].Split(':')[1]);
+                    expectedLines = int.Parse(EdiText.GetPart(s.Elements[0], 1));
                     break;
             }
         }

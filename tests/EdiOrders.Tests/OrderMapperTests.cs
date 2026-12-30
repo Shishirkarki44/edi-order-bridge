@@ -47,6 +47,9 @@ public class OrderMapperTests
         Assert.Equal(5, order.Lines[1].Quantity);
         // YOUR TURN: check the second line's price
         Assert.Equal(8.00m, order.Lines[1].Price);
+
+        Assert.Equal("ITEM-A", order.Lines[0].ItemCode);
+        Assert.Equal("ITEM-B", order.Lines[1].ItemCode);
     }
 
     [Fact]
@@ -71,6 +74,16 @@ public class OrderMapperTests
             () => OrderMapper.Map(EdiParser.Parse(text)));
 
         Assert.Equal("Line count does not match", error.Message);
+    }
+
+    [Fact]
+    public void Escaped_character_is_kept_as_text()
+    {
+        var text = ValidOrder.Replace("ITEM-A", "COFFEE?+MILK");
+
+        var order = OrderMapper.Map(EdiParser.Parse(text));
+
+        Assert.Equal("COFFEE+MILK", order.Lines[0].ItemCode);
     }
 
 }

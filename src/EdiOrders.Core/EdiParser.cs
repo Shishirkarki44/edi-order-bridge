@@ -11,14 +11,13 @@ public static class EdiParser
         // Remove line breaks
         text = text.Replace("\r", "").Replace("\n", "");
 
-        // Cut into pieces at each '
-        string[] pieces = text.Split('\'', StringSplitOptions.RemoveEmptyEntries);
+        var pieces = EdiText.Split(text, '\'').Where(p => p != "");
 
         // Go through each piece
         foreach (var piece in pieces)
         {
             // Cut the piece at each +
-            string[] parts = piece.Split('+');
+            var parts = EdiText.Split(piece, '+');
 
             // First part is the tag, the rest are elements
             string tag = parts[0];
