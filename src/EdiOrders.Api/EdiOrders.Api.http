@@ -1,0 +1,6 @@
+@EdiOrders.Api_HostAddress = http://localhost:5081
+
+GET {{EdiOrders.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

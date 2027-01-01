@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/EdiOrders.Api/EdiOrders.Api.csproj" />
     <Project Path="src/EdiOrders.App/EdiOrders.App.csproj" />
     <Project Path="src/EdiOrders.Core/EdiOrders.Core.csproj" />
   </Folder>
