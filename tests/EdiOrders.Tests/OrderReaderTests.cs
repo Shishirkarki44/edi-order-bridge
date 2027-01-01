@@ -1,10 +1,32 @@
 using EdiOrders.Core;
+using System.Text.Json;
 using Xunit.Sdk;
 
 namespace EdiOrders.Tests;
 
 public class OrderReaderTests
 {
+  private const string EdiOrder =
+    "BGM+220+PO10001+9'" +
+    "DTM+137:20261223:102'" +
+    "NAD+BY+BUYER01::92'" +
+    "NAD+SU+SUPPLIER01::92'" +
+    "LIN+1++ITEM-A:SA'QTY+21:10'PRI+AAA:12.50'" +
+    "LIN+2++ITEM-B:SA'QTY+21:5'PRI+AAA:8.00'" +
+    "CNT+2:2'";
+
+  [Fact]
+  public void All_formats_give_the_same_order()
+  {
+    // Turn each order into text so they can be compared
+    var edi = JsonSerializer.Serialize(new EdifactOrderReader().Read(EdiOrder));
+    var json = JsonSerializer.Serialize(new JsonOrderReader().Read(JsonOrder));
+    var xml = JsonSerializer.Serialize(new XmlOrderReader().Read(XmlOrder));
+
+    Assert.Equal(edi, json);
+    Assert.Equal(edi, xml);
+  }
+
   private const string JsonOrder = """
         {
           "number": "PO10001",
